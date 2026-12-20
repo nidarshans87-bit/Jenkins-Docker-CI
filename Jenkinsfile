@@ -2,34 +2,40 @@ pipeline {
     agent any
 
     stages {
-        stage('Checkout') {
+        stage('Check Environment') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/nidarshans87-bit/Jenkins-Docker-CI.git'
-            }
-        }
-
-        stage('Check Python') {
-            steps {
-                bat 'C:\\Users\\nidar\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe --version'
+                sh 'pwd'
+                sh 'ls -la'
             }
         }
 
         stage('Check Docker') {
             steps {
-                bat 'docker --version'
+                sh 'docker version'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker build -t jenkins-docker-ci .'
+                sh 'docker build -t jenkins-docker-ci .'
             }
         }
 
         stage('Run Docker Container') {
             steps {
-                bat 'docker run -d --name jenkins-docker-ci -p 5000:5000 jenkins-docker-ci'
+                sh '''
+                    docker rm -f jenkins-docker-ci || true
+                    docker run -d \
+                        --name jenkins-docker-ci \
+                        -p 5000:5000 \
+                        jenkins-docker-ci
+                '''
+            }
+        }
+
+        stage('Verify Container') {
+            steps {
+                sh 'docker ps'
             }
         }
     }
