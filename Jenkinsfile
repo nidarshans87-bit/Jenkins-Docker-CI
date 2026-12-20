@@ -1,41 +1,46 @@
 pipeline {
     agent any
 
-    environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-app"
-    }
-
     stages {
-        stage('1. Checkout Code') {
+        stage('Checkout') {
             steps {
-                checkout scm
+                git branch: 'main',
+                    url: 'https://github.com/nidarshans87-bit/Jenkins-Docker-CI.git'
             }
         }
 
-        stage('2. Application Build & Test') {
+        stage('Check Python') {
             steps {
-                bat 'C:\Users\nidar\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\python.exe'
+                bat 'C:\\Users\\nidar\\AppData\\Local\\Microsoft\\WindowsApps\\PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0\\python.exe --version'
             }
         }
 
-        stage('3. Build & Tag Docker Image') {
+        stage('Check Docker') {
             steps {
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
+                bat 'docker --version'
             }
         }
 
-        stage('4. Push Image to Registry') {
+        stage('Build Docker Image') {
             steps {
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-               
+                bat 'docker build -t jenkins-docker-ci .'
+            }
+        }
+
+        stage('Run Docker Container') {
+            steps {
+                bat 'docker run -d --name jenkins-docker-ci -p 5000:5000 jenkins-docker-ci'
             }
         }
     }
 
     post {
         success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
+            echo 'Pipeline executed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline execution failed!'
         }
     }
 }
