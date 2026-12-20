@@ -1,15 +1,7 @@
-
 pipeline {
     agent any
 
     stages {
-        stage('Check Environment') {
-            steps {
-                sh 'pwd'
-                sh 'ls -la'
-            }
-        }
-
         stage('Check Docker') {
             steps {
                 sh 'docker version'
@@ -22,32 +14,20 @@ pipeline {
             }
         }
 
-        stage('Run Docker Container') {
+        stage('Run Python Application') {
             steps {
-                sh '''
-                    docker rm -f jenkins-docker-ci || true
-                    docker run -d \
-                        --name jenkins-docker-ci \
-                        -p 5000:5000 \
-                        jenkins-docker-ci
-                '''
-            }
-        }
-
-        stage('Verify Container') {
-            steps {
-                sh 'docker ps'
+                sh 'docker run --rm jenkins-docker-ci'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'Docker CI Pipeline Successful!'
         }
 
         failure {
-            echo 'Pipeline execution failed!'
+            echo 'Docker CI Pipeline Failed!'
         }
     }
 }
